@@ -248,6 +248,16 @@
       color: #fff;
     }
 
+    /* Clean desktop wallpaper mode (?wallpaper=1): hide all UI chrome */
+    body.wallpaper-mode .hud-top,
+    body.wallpaper-mode .hud-bottom,
+    body.wallpaper-mode .mp3-menu,
+    body.wallpaper-mode .lrc-popover,
+    body.wallpaper-mode .mp3-float-bar,
+    body.wallpaper-mode .lyric-stage {
+      display: none !important;
+    }
+
     .timeline-row {
       display: flex;
       align-items: center;
@@ -2792,6 +2802,10 @@
         });
       });
 
+      const urlParams = new URLSearchParams((window.location && window.location.search) || '');
+      const isWallpaperMode = urlParams.get('wallpaper') === '1' || urlParams.get('wallpaper') === 'true' || (window.location && window.location.hash) === '#wallpaper';
+      if (isWallpaperMode) document.body.classList.add('wallpaper-mode');
+
       const hudBottomEl = document.getElementById('hud-bottom');
       const timelineCloseBtn = document.getElementById('timeline-close-btn');
       timelineCloseBtn.addEventListener('click', () => {
@@ -2956,13 +2970,15 @@
         });
 
         // Gently auto-start Christmas ambient music on first user gesture anywhere on the page
-        const autoKick = () => {
-          if (!userMuted && !running && mp3Mode === 'off') start(true);
-          window.removeEventListener('pointerdown', autoKick);
-          window.removeEventListener('keydown', autoKick);
-        };
-        window.addEventListener('pointerdown', autoKick, { passive: true });
-        window.addEventListener('keydown', autoKick, { passive: true });
+        if (!isWallpaperMode) {
+          const autoKick = () => {
+            if (!userMuted && !running && mp3Mode === 'off') start(true);
+            window.removeEventListener('pointerdown', autoKick);
+            window.removeEventListener('keydown', autoKick);
+          };
+          window.addEventListener('pointerdown', autoKick, { passive: true });
+          window.addEventListener('keydown', autoKick, { passive: true });
+        }
 
         return { start, stop, isRunning: () => running };
       })();
